@@ -17,8 +17,8 @@ const otherItems = NAV_ITEMS.filter((item) => item.key !== 'topics');
 
 /* Opening sequence, in milliseconds from first paint. With JavaScript and no
    reduced motion the three header rules draw left to right (150/300/450 ms,
-   0.72 s each), the wordmark rises at 640 ms for 0.9 s, then the tagline,
-   motto, volume and the three nav items follow on a ~60-80 ms stagger (0.55 s
+   0.72 s each), the wordmark rises at 640 ms for 0.9 s, then the motto,
+   volume and the three nav items follow on a ~60-80 ms stagger (0.55 s
    each); the header is settled at ~1.66 s nominal (~1.75 s measured on a cold
    load). The motion itself lives in
    global.css as CSS animations: without JavaScript, with reduced motion,
@@ -30,7 +30,6 @@ const OPEN = {
   ruleNavTop: 300,
   ruleNavBottom: 450,
   wordmark: 640,
-  tagline: 750,
   motto: 820,
   volume: 890,
   navFirst: 950,
@@ -47,13 +46,6 @@ const fadeStyle = (delay: number, duration?: number) =>
 
 <header class="bg-paper">
   <div class="shell">
-    <p
-      class="py-2.5 text-center font-serif text-[0.8125rem] leading-relaxed tracking-[0.08em] text-ink-soft md:py-3 md:text-sm"
-      data-open="fade"
-      style={fadeStyle(OPEN.tagline)}
-    >
-      {SITE.tagline}
-    </p>
     <div
       class="h-px w-full bg-rule"
       data-open="rule"

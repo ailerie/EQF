@@ -1,5 +1,5 @@
 ---
-import { SITE, NAV_ITEMS, SAMPLE_STATEMENT } from '../config';
+import { SITE, NAV_ITEMS } from '../config';
 import { TOPIC_GROUPS, topicsByGroup } from '../data/topics';
 import { withBase } from '../lib/urls';
 ---
@@ -68,26 +68,5 @@ import { withBase } from '../lib/urls';
       </nav>
     </div>
 
-    <div class="mt-12 border-y border-rule-strong py-6 md:mt-16">
-      <p class="kicker">Sample Draft · 示例稿声明</p>
-      <p class="mt-2 max-w-4xl font-serif text-[1rem] font-bold leading-[1.9] text-ink md:text-[1.08rem]">
-        {SAMPLE_STATEMENT}
-      </p>
-    </div>
-
-    <div class="mt-6 flex flex-col gap-2.5 text-xs leading-relaxed text-ink-muted md:flex-row md:items-center md:justify-between">
-      <p>© {SITE.establishedYear} {SITE.name} · 独立青年思想评论与创作 · 泉州</p>
-      <p>
-        {
-          SITE.email ? (
-            <a href={'mailto:' + SITE.email} class="underline decoration-1 underline-offset-4 hover:text-accent">
-              {SITE.email}
-            </a>
-          ) : (
-            <span>联系方式待公布</span>
-          )
-        }
-      </p>
-    </div>
   </div>
 </footer>

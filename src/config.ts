@@ -5,7 +5,6 @@
  */
 export const SITE = {
   name: 'EASTQUANZHOUFORUM',
-  tagline: '独立青年思想评论与创作 · 来自泉州',
   description:
     'EASTQUANZHOUFORUM 是一份由高中生主导的独立青年思想评论与创作平台，来自泉州，关注理论、社会、文学艺术与历史国际。',
   /**
@@ -13,7 +12,7 @@ export const SITE = {
    * Keep in sync with `site`/`base` in astro.config.mjs and public/robots.txt.
    */
   url: 'https://ailerie.github.io/EQF/',
-  /** Leave empty to show “联系方式待公布”; never invent an address. */
+  /** Contact e-mail; when empty the site shows no public address. */
   email: '',
   volume: 'VOL. 01 / 2026',
   motto: '青年 · 独立 · 思想',
@@ -36,7 +35,3 @@ export const EDITORS_NOTE = {
     'EASTQUANZHOUFORUM 是一份由高中生主导的独立青年思想评论与创作平台。我们把理论、社会调查、文学艺术与历史国际放到同一张桌面上，诚实地提问，耐心地论证，认真地写作——不为流量制造对立，也不把复杂的问题简化成口号。',
 } as const;
 
-export const SAMPLE_STATEMENT =
-  '本站目前为静态样稿版本，文章、署名与配图仅用于呈现版式与编辑标准；除图片外，文章内容与作者均为虚构示例。';
-
-export const CONTACT_LABEL = SITE.email ? SITE.email : '联系方式待公布';

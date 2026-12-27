@@ -1,13 +1,9 @@
 # EASTQUANZHOUFORUM
 
-独立青年思想评论与创作 · 来自泉州
-
-本站是 **EASTQUANZHOUFORUM** 的静态站点源码：一份由高中生主导的独立青年思想评论与创作平台的样稿版本。站点包含首页、Latest、Topics 总览与 16 个栏目页、文章详情、About 与 404 页面，并提供 RSS、sitemap 与 favicon。
+本站是 **EASTQUANZHOUFORUM** 的静态站点源码：一份由高中生主导的独立青年思想评论与创作平台。站点包含首页、Latest、Topics 总览与 16 个栏目页、文章详情、About 与 404 页面，并提供 RSS、sitemap 与 favicon。
 
 - **发布地址**：<https://ailerie.github.io/EQF/>（GitHub Pages 项目站点，仓库 <https://github.com/ailerie/EQF>，默认分支 `main`）
 - **部署基路径（base）**：固定为 `/EQF/`；根路径 <https://ailerie.github.io/> 是另一个仓库的站点，本项目只发布在 `/EQF/` 下，所有站内链接与资源都带这个前缀。
-
-> **样稿声明**：本站目前为静态样稿版本，文章、署名与配图仅用于呈现版式与编辑标准；除图片外，文章内容与作者均为虚构示例。联系方式待公布。
 
 ## 技术栈
 
@@ -43,7 +39,7 @@ npm run preview  # 本地预览构建产物
 │   ├── robots.txt            # 指向 sitemap-index.xml
 │   └── images/articles/      # 文章配图（1400px 宽横图，约 50–350 KB）
 ├── src/
-│   ├── config.ts             # 站点名称、标语、描述、域名、卷号、编辑部的话、示例稿声明
+│   ├── config.ts             # 站点名称、描述、域名、卷号、编辑部的话
 │   ├── content.config.ts     # 文章集合（glob + Zod schema）
 │   ├── data/topics.ts        # 栏目分类唯一数据源：4 组 × 4 子题
 │   ├── lib/articles.ts       # 文章查询、排序、日期格式化、相关文章、首页分区
@@ -76,18 +72,18 @@ npm run preview  # 本地预览构建产物
 | `dek` | string | 是 | 标题下的导语（衬线大字） |
 | `excerpt` | string | 是 | 摘要：用于 IN BRIEF、卡片、RSS 与页面 description |
 | `author` | string | 是 | 作者署名 |
-| `authorNote` | string | 是 | 作者简介（示例稿统一为「高中在读 · 示例笔名」） |
+| `authorNote` | string | 是 | 作者简介（frontmatter 保留，页面不展示） |
 | `publishedAt` | date | 是 | 发布日期（`YYYY-MM-DD`），按 UTC 格式化显示中文日期 |
 | `topics` | string[] | 是 | 1–3 个栏目 slug（见下方列表）；第一个为主栏，决定面包屑与栏目归属 |
 | `tags` | string[] | 是 | 2–4 个关键词 |
 | `cover` | string | 是 | 配图路径，如 `/images/articles/<slug>.jpg`（写不带 base 的站内根相对路径，构建时自动加 `/EQF/`） |
 | `coverAlt` | string | 是 | 配图替代文本 |
-| `coverCredit` | string | 是 | 配图署名/来源，同时展示在图注与文末 |
+| `coverCredit` | string | 是 | 配图署名/来源（页面不展示，详见 `CREDITS.md`） |
 | `readingTime` | number | 是 | 阅读时间（整数分钟），显示为「Reading Time: N 分钟」 |
 | `featured` | boolean | 否 | 默认 `false`；首页首屏中间的主推文章 |
 | `editorsPick` | boolean | 否 | 默认 `false`；首页 EDITOR'S PICK 文章 |
 | `draft` | boolean | 否 | 默认 `false`；`true` 时不会生成页面、不出现在列表、RSS 与 sitemap 中 |
-| `sample` | boolean | 否 | 默认 `true`；在文章页显示「SAMPLE DRAFT · 示例稿」标记 |
+| `sample` | boolean | 否 | 默认 `true`；frontmatter 保留，页面不展示示例稿标记 |
 
 ### 示例
 
@@ -112,7 +108,7 @@ editorsPick: true
 正文使用标准 Markdown：二级/三级标题、引用、列表、表格、图片与链接均可。
 ```
 
-配图放在 `public/images/articles/`，当前样稿为 1400px 宽横图（约 3:2 或 4:3），每张约 50–350 KB；建议使用宽度不低于 1200px 的横图 JPG，并把来源与许可记录在根目录 `CREDITS.md`。
+配图放在 `public/images/articles/`，当前配图为 1400px 宽横图（约 3:2 或 4:3），每张约 50–350 KB；建议使用宽度不低于 1200px 的横图 JPG，并把来源与许可记录在根目录 `CREDITS.md`。
 
 ### 页面生成逻辑
 
@@ -124,7 +120,7 @@ editorsPick: true
 
 ## 如何修改品牌、导航、栏目与域名
 
-- **站点信息**：`src/config.ts` 的 `SITE`（名称、标语、描述、域名、邮箱、卷号、格言）。`email` 为空时页脚与 About 显示「联系方式待公布」；填入后自动变成 `mailto:` 链接。
+- **站点信息**：`src/config.ts` 的 `SITE`（名称、描述、域名、邮箱、卷号、格言）。`email` 为空时站点不显示联系地址；填入后 About 页显示 `mailto:` 链接。
 - **导航项**：`src/config.ts` 的 `NAV_ITEMS`（Topics / Latest / About）以及 `src/components/SiteHeader.astro`。
 - **栏目分类**：`src/data/topics.ts` 是唯一数据源。增减子题时同时修改 `TOPIC_SLUGS`、`TOPICS` 与所属 `TOPIC_GROUPS`；文章 schema 的栏目枚举会自动跟随 `TOPIC_SLUGS`。Topics 面板、Topics 总览、栏目页、页脚与首页 TOPICS 区都由它生成，文章数量自动统计。
 - **发布位置（site / base）**：当前固定为 GitHub Pages 项目站点 `https://ailerie.github.io/EQF/`。涉及三处，必须一起改：
@@ -165,10 +161,10 @@ editorsPick: true
 
 发布前本地核对：
 
-1. 如需要，在 `src/config.ts` 填写 `email`（留空时页面显示「联系方式待公布」）。
+1. 如需要，在 `src/config.ts` 填写 `email`（留空时页面不显示联系地址）。
 2. `npm run build`，确认 `dist/` 中包含 `index.html`、`latest/`、`topics/`（16 个栏目页）、`articles/`（每篇文章一个目录）、`about/`、`404.html`、`rss.xml`、`sitemap-index.xml`、`sitemap-0.xml`、`robots.txt` 与 favicon。
 3. 可选：`npm run preview` 后访问 <http://localhost:4321/EQF/> 检查页面与资源；确认 `dist/rss.xml` 的频道与条目链接、`dist/sitemap-0.xml` 的地址都以 `https://ailerie.github.io/EQF/` 开头。`sitemap-index.xml` 已在 `robots.txt` 中声明。
 
 ## 许可与致谢
 
-站点代码仅用于 EASTQUANZHOUFORUM 样稿；文章为虚构示例，配图的来源、作者与许可详见 `CREDITS.md`。
+站点代码用于 EASTQUANZHOUFORUM；配图的来源、作者与许可详见 `CREDITS.md`。

@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArrowLink from '../components/ArrowLink.astro';
-import { SITE, EDITORS_NOTE, SAMPLE_STATEMENT } from '../config';
+import { SITE, EDITORS_NOTE } from '../config';
 import { TOPIC_GROUPS, topicsByGroup } from '../data/topics';
 import { withBase } from '../lib/urls';
 ---
 
 <BaseLayout
   title="About"
-  description="关于 EASTQUANZHOUFORUM：我们是谁、关心什么、编辑原则、发表内容、投稿与联系，以及示例稿声明。"
+  description="关于 EASTQUANZHOUFORUM：我们是谁、关心什么、编辑原则、发表内容、投稿与联系。"
 >
   <div class="shell pb-16 pt-6 md:pb-24 md:pt-8">
     <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
@@ -166,13 +166,9 @@ import { withBase } from '../lib/urls';
               我们欢迎中学生及同龄青年投稿：评论、随笔、书评、影评、文本细读与观察报告均可。任何认真写下的文字都值得被读完，但我们只发表经过编辑讨论与事实核查的稿件。
             </p>
             {
-              SITE.email ? (
+              SITE.email && (
                 <p data-reveal style="--reveal-delay: 420ms">
                   投稿与联系邮箱：<a href={'mailto:' + SITE.email} class="text-accent underline decoration-1 underline-offset-4 hover:text-accent-deep">{SITE.email}</a>
-                </p>
-              ) : (
-                <p data-reveal style="--reveal-delay: 420ms" class="border-l border-rule-strong pl-4 font-serif text-[1.05rem] font-bold leading-[1.9] text-ink">
-                  投稿与联系：联系方式待公布。在联系方式公布之前，请勿通过其他渠道发送稿件。
                 </p>
               )
             }
@@ -180,22 +176,6 @@ import { withBase } from '../lib/urls';
         </div>
       </section>
 
-      <section id="sample-draft" class="scroll-mt-24 pb-10 md:pb-12">
-        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
-        <div class="grid gap-y-4 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-12">
-          <div class="md:col-span-4">
-            <p class="font-display text-[0.9rem] leading-none tracking-[0.1em] text-ink-muted" aria-hidden="true" data-reveal="fade" style="--reveal-delay: 100ms">06</p>
-            <h2 data-reveal style="--reveal-delay: 180ms" class="mt-3 font-serif text-[1.6rem] font-bold leading-tight text-ink md:text-[1.9rem]">示例稿声明</h2>
-          </div>
-          <div class="relative space-y-5 text-[1rem] leading-[1.95] text-ink-soft md:col-span-8 md:text-[1.05rem]">
-            <span aria-hidden="true" data-reveal="vrule" style="--reveal-delay: 280ms" class="absolute -left-4 top-0 hidden h-full w-px bg-rule md:block"></span>
-            <p data-reveal style="--reveal-delay: 340ms" class="font-serif text-[1.1rem] font-bold leading-[1.9] text-ink">{SAMPLE_STATEMENT}</p>
-            <p data-reveal style="--reveal-delay: 420ms">
-              文中人物、场景与观点为综合观察或虚构示例，不构成真实采访、统计资料或任何机构立场。配图的来源与许可详见项目根目录的 CREDITS.md；站内图片仅作版式展示之用。
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   </div>
 </BaseLayout>

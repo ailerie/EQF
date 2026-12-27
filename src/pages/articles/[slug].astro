@@ -124,13 +124,6 @@ const jsonLd = {
         style="--reveal-delay: 200ms"
         class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:mt-8"
       >
-        {
-          data.sample && (
-            <span class="inline-block border border-accent px-2 py-1.5 font-sans text-[0.625rem] font-semibold uppercase leading-none tracking-[0.16em] text-accent">
-              Sample Draft · 示例稿
-            </span>
-          )
-        }
         <TopicTags topics={topics} />
       </div>
 
@@ -186,14 +179,6 @@ const jsonLd = {
           class="h-full w-full object-cover"
         />
       </div>
-      <figcaption
-        data-reveal="fade"
-        style="--reveal-delay: 680ms"
-        class="mt-2.5 flex flex-col gap-1 font-sans text-[0.75rem] leading-relaxed text-ink-muted sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-      >
-        <span>{data.coverAlt}</span>
-        <span class="shrink-0">{data.coverCredit}</span>
-      </figcaption>
     </figure>
 
     <section aria-labelledby="in-brief-heading" class="shell mt-10 md:mt-14">
@@ -212,7 +197,6 @@ const jsonLd = {
           </span>
           <div>
             <p class="font-serif text-[1.12rem] font-bold leading-snug text-ink">{data.author}</p>
-            <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{data.authorNote}</p>
           </div>
         </div>
 
@@ -314,13 +298,6 @@ const jsonLd = {
           <div class="mt-8 border-t border-rule pt-6" data-reveal style="--reveal-delay: 260ms">
             <p class="font-serif text-[1.08rem] font-bold leading-snug text-ink">
               {data.author}
-              <span class="ml-2 font-sans text-xs font-normal text-ink-muted">{data.authorNote}</span>
-            </p>
-            <p class="mt-2 text-sm leading-[1.9] text-ink-soft">
-              本文为示例稿，作者为虚构笔名，文中所涉人物、场景与观点仅用于呈现本刊的版式与编辑标准。
-            </p>
-            <p class="mt-2 text-sm leading-[1.9] text-ink-soft">
-              配图：{data.coverCredit}。图片来源与许可详见 CREDITS。
             </p>
           </div>
 
