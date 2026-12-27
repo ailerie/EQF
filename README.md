@@ -73,13 +73,13 @@ npm run preview  # 本地预览构建产物
 | `excerpt` | string | 是 | 摘要：用于 IN BRIEF、卡片、RSS 与页面 description |
 | `author` | string | 是 | 作者署名 |
 | `authorNote` | string | 是 | 作者简介（frontmatter 保留，页面不展示） |
-| `publishedAt` | date | 是 | 发布日期（`YYYY-MM-DD`），按 UTC 格式化显示中文日期 |
+| `publishedAt` | date | 是 | 发布日期（`YYYY-MM-DD`），按 UTC 格式化：列表卡片显示中文日期，文章页显示英文日期（如 26 December 2026） |
 | `topics` | string[] | 是 | 1–3 个栏目 slug（见下方列表）；第一个为主栏，决定面包屑与栏目归属 |
 | `tags` | string[] | 是 | 2–4 个关键词 |
 | `cover` | string | 是 | 配图路径，如 `/images/articles/<slug>.jpg`（写不带 base 的站内根相对路径，构建时自动加 `/EQF/`） |
 | `coverAlt` | string | 是 | 配图替代文本 |
 | `coverCredit` | string | 是 | 配图署名/来源（页面不展示，详见 `CREDITS.md`） |
-| `readingTime` | number | 是 | 阅读时间（整数分钟），显示为「Reading Time: N 分钟」 |
+| `readingTime` | number | 是 | 阅读时间（整数分钟），文章页显示为「Reading Time: N mins」 |
 | `featured` | boolean | 否 | 默认 `false`；首页首屏中间的主推文章 |
 | `editorsPick` | boolean | 否 | 默认 `false`；首页 EDITOR'S PICK 文章 |
 | `draft` | boolean | 否 | 默认 `false`；`true` 时不会生成页面、不出现在列表、RSS 与 sitemap 中 |

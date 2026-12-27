@@ -10,7 +10,7 @@ import {
   getRelatedArticles,
   getPrimaryTopic,
   getArticleTopics,
-  formatDate,
+  formatDateEnglish,
   toISODate,
   type Article,
 } from '../../lib/articles';
@@ -38,7 +38,7 @@ const related = getRelatedArticles(entry, all, 3);
 const primary = getPrimaryTopic(entry);
 const topics = getArticleTopics(entry);
 const iso = toISODate(data.publishedAt);
-const publishedLabel = formatDate(data.publishedAt);
+const publishedLabel = formatDateEnglish(data.publishedAt);
 
 const site = Astro.site ?? new URL(SITE.url);
 const articlePath = withBase('/articles/' + entry.id + '/');
@@ -157,7 +157,7 @@ const jsonLd = {
         <span aria-hidden="true">·</span>
         <span>
           <span class="kicker">Reading Time:</span>
-          <span class="ml-1">{data.readingTime} 分钟</span>
+          <span class="ml-1">{data.readingTime} mins</span>
         </span>
       </p>
     </header>

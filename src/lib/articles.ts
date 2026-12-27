@@ -36,6 +36,16 @@ export function formatDate(date: Date): string {
   return date.getUTCFullYear() + '年' + (date.getUTCMonth() + 1) + '月' + date.getUTCDate() + '日';
 }
 
+const MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** English long date for article meta, e.g. "26 December 2026" (UTC-safe). */
+export function formatDateEnglish(date: Date): string {
+  return date.getUTCDate() + ' ' + MONTHS_EN[date.getUTCMonth()] + ' ' + date.getUTCFullYear();
+}
+
 export function toISODate(date: Date): string {
   return date.getUTCFullYear() + '-' + pad2(date.getUTCMonth() + 1) + '-' + pad2(date.getUTCDate());
 }
