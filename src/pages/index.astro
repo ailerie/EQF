@@ -1,16 +1,464 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import TopicTags from '../components/TopicTags.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import { SITE, EDITORS_NOTE } from '../config';
+import { TOPIC_GROUPS, topicsByGroup } from '../data/topics';
+import {
+  getPublishedArticles,
+  getHomepageSections,
+  getArticleTopics,
+  formatDate,
+  toISODate,
+  countArticlesByTopic,
+} from '../lib/articles';
+import { withBase } from '../lib/urls';
+
+const articles = await getPublishedArticles();
+const { featured, secondary, latest, editorsPick } = getHomepageSections(articles);
+const topicCounts = countArticlesByTopic(articles);
+
+const featuredTopics = featured ? getArticleTopics(featured) : [];
+const secondaryTopics = secondary ? getArticleTopics(secondary) : [];
+const editorTopics = editorsPick ? getArticleTopics(editorsPick) : [];
+
+const featuredHref = withBase(featured ? '/articles/' + featured.id + '/' : '/latest/');
+const secondaryHref = withBase(secondary ? '/articles/' + secondary.id + '/' : '/latest/');
+const editorHref = withBase(editorsPick ? '/articles/' + editorsPick.id + '/' : '/latest/');
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title={SITE.name} description={SITE.description} image={featured?.data.cover}>
+  {
+    featured && featuredTopics.length > 0 ? (
+      <section aria-labelledby="hero-featured-title" class="shell pb-14 pt-6 md:pb-20 md:pt-8">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+
+        <div class="mt-6 grid grid-cols-1 gap-y-10 md:mt-8 lg:grid-cols-12 lg:gap-x-8">
+          {/* Featured story — visually first on mobile, centre column on desktop */}
+          <article class="order-1 lg:order-2 lg:col-span-6">
+            <a
+              href={featuredHref}
+              data-reveal="fade"
+              style="--reveal-delay: 140ms"
+              class="block aspect-[16/10] w-full overflow-hidden bg-paper-deep"
+            >
+              <img
+                src={withBase(featured.data.cover)}
+                alt={featured.data.coverAlt}
+                width="1600"
+                height="1000"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+            </a>
+            <div class="mt-5 md:mt-6">
+              <div data-reveal="fade" style="--reveal-delay: 300ms">
+                <TopicTags topics={featuredTopics} />
+              </div>
+              <h1
+                id="hero-featured-title"
+                data-reveal
+                style="--reveal-delay: 340ms"
+                class="mt-3 font-serif text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1.2] tracking-[0.01em] text-ink"
+              >
+                <a
+                  href={featuredHref}
+                  class="hover:text-accent hover:underline decoration-1 underline-offset-[6px]"
+                >
+                  {featured.data.title}
+                </a>
+              </h1>
+              <p
+                data-reveal
+                style="--reveal-delay: 460ms"
+                class="mt-4 max-w-2xl font-serif text-[1.05rem] leading-[1.9] text-ink-soft md:text-[1.15rem]"
+              >
+                {featured.data.dek}
+              </p>
+              <p
+                data-reveal="fade"
+                style="--reveal-delay: 560ms"
+                class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs leading-relaxed text-ink-muted md:text-[0.8125rem]"
+              >
+                <span class="font-serif text-[0.95rem] font-medium text-ink">{featured.data.author}</span>
+                <span aria-hidden="true">·</span>
+                <time datetime={toISODate(featured.data.publishedAt)}>
+                  {formatDate(featured.data.publishedAt)}
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>Reading Time: {featured.data.readingTime} 分钟</span>
+              </p>
+            </div>
+          </article>
+
+          {/* Secondary story — left column on desktop */}
+          {
+            secondary && secondaryTopics.length > 0 && (
+              <article class="order-2 lg:order-1 lg:col-span-3">
+                <a
+                  href={secondaryHref}
+                  data-reveal="fade"
+                  style="--reveal-delay: 180ms"
+                  class="block aspect-[4/3] w-full overflow-hidden bg-paper-deep"
+                >
+                  <img
+                    src={withBase(secondary.data.cover)}
+                    alt={secondary.data.coverAlt}
+                    width="1200"
+                    height="900"
+                    loading="eager"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                </a>
+                <div class="mt-4 md:mt-5">
+                  <div data-reveal="fade" style="--reveal-delay: 440ms">
+                    <TopicTags topics={secondaryTopics} />
+                  </div>
+                  <h2
+                    data-reveal
+                    style="--reveal-delay: 500ms"
+                    class="mt-2.5 font-serif text-[1.45rem] font-bold leading-[1.38] tracking-[0.01em] text-ink lg:text-[1.55rem]"
+                  >
+                    <a
+                      href={secondaryHref}
+                      class="hover:text-accent hover:underline decoration-1 underline-offset-[5px]"
+                    >
+                      {secondary.data.title}
+                    </a>
+                  </h2>
+                  <p
+                    data-reveal="fade"
+                    style="--reveal-delay: 580ms"
+                    class="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-xs leading-relaxed text-ink-muted"
+                  >
+                    <span class="font-serif text-[0.92rem] font-medium text-ink">{secondary.data.author}</span>
+                    <span aria-hidden="true">·</span>
+                    <time datetime={toISODate(secondary.data.publishedAt)}>
+                      {formatDate(secondary.data.publishedAt)}
+                    </time>
+                  </p>
+                </div>
+              </article>
+            )
+          }
+
+          {/* Latest rail — right column, latest 4 excluding featured / secondary / editor's pick */}
+          <section
+            aria-labelledby="hero-latest-heading"
+            class="hero-latest relative order-3 lg:order-3 lg:col-span-3 lg:pl-8"
+          >
+            <span
+              aria-hidden="true"
+              data-reveal="vrule"
+              style="--reveal-delay: 640ms"
+              class="absolute left-0 top-0 hidden h-full w-px bg-rule lg:block"
+            ></span>
+            <div
+              data-reveal="rule"
+              style="--reveal-delay: 400ms"
+              class="mb-8 h-px w-full bg-rule lg:hidden"
+              aria-hidden="true"
+            ></div>
+
+            <div>
+              <h2
+                id="hero-latest-heading"
+                data-reveal
+                style="--reveal-delay: 560ms"
+                class="font-display text-[2.1rem] uppercase leading-none tracking-[0.01em] md:text-[2.35rem]"
+              >
+                LATEST
+              </h2>
+
+              {
+                latest.length > 0 ? (
+                  <ul class="mt-4">
+                    {latest.map((item, index) => (
+                      <li
+                        class="border-b border-rule py-5"
+                        data-reveal
+                        style={'--reveal-delay: ' + (700 + index * 70) + 'ms'}
+                      >
+                        <article class="group relative">
+                          <h3 class="font-serif text-[1.1rem] font-bold leading-[1.5] text-ink">
+                            <a
+                              href={withBase('/articles/' + item.id + '/')}
+                              class="after:absolute after:inset-0 group-hover:text-accent group-hover:underline decoration-1 underline-offset-4"
+                            >
+                              {item.data.title}
+                            </a>
+                          </h3>
+                          <p class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-xs leading-relaxed text-ink-muted">
+                            <span class="font-serif text-[0.9rem] font-medium text-ink">{item.data.author}</span>
+                            <span aria-hidden="true">·</span>
+                            <time datetime={toISODate(item.data.publishedAt)}>
+                              {formatDate(item.data.publishedAt)}
+                            </time>
+                          </p>
+                          <TopicTags topics={getArticleTopics(item)} class="relative z-10 mt-3" />
+                        </article>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p data-reveal class="mt-4 text-sm leading-relaxed text-ink-muted">更多文章即将刊出。</p>
+                )
+              }
+
+              <div data-reveal="fade" style="--reveal-delay: 1000ms" class="mt-6">
+                <ArrowLink href="/latest/" class="text-[0.95rem]">See latest articles</ArrowLink>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    ) : (
+      <section class="shell pb-14 pt-6 md:pb-20 md:pt-8">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+        <div class="pt-6 md:pt-8">
+          <h1 data-reveal style="--reveal-delay: 340ms" class="font-serif text-[clamp(2rem,4vw,3rem)] font-bold leading-tight text-ink">
+            文章即将刊出。
+          </h1>
+          <p data-reveal style="--reveal-delay: 460ms" class="mt-4 max-w-xl leading-[1.9] text-ink-soft">
+            首期样稿正在编辑与校订之中，请稍后再来。
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    editorsPick && editorTopics.length > 0 && (
+      <section aria-labelledby="editors-pick-heading" class="shell pb-16 md:pb-24">
+        <div data-reveal="rule" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 gap-y-8 pt-8 md:pt-12 lg:grid-cols-12 lg:gap-x-8">
+          <div class="lg:col-span-4 lg:flex lg:flex-col">
+            <h2
+              id="editors-pick-heading"
+              data-reveal
+              style="--reveal-delay: 160ms"
+              class="font-display text-[2.1rem] uppercase leading-none tracking-[0.01em] md:text-[2.6rem]"
+            >
+              EDITOR'S PICK
+            </h2>
+            <div data-reveal="fade" style="--reveal-delay: 240ms" class="mt-5">
+              <TopicTags topics={editorTopics} />
+            </div>
+            <h3
+              data-reveal
+              style="--reveal-delay: 300ms"
+              class="mt-3 font-serif text-[1.6rem] font-bold leading-[1.32] tracking-[0.01em] text-ink md:text-[1.95rem]"
+            >
+              <a
+                href={editorHref}
+                class="hover:text-accent hover:underline decoration-1 underline-offset-[5px]"
+              >
+                {editorsPick.data.title}
+              </a>
+            </h3>
+            <p
+              data-reveal
+              style="--reveal-delay: 380ms"
+              class="mt-4 font-sans text-[0.95rem] leading-[1.95] text-ink-soft"
+            >
+              {editorsPick.data.excerpt}
+            </p>
+            <div data-reveal="fade" style="--reveal-delay: 460ms" class="mt-6 lg:mt-auto lg:pt-10">
+              <ArrowLink href={editorHref}>Read the editor's pick</ArrowLink>
+            </div>
+          </div>
+
+          <div class="relative lg:col-span-8">
+            <span
+              aria-hidden="true"
+              data-reveal="vrule"
+              style="--reveal-delay: 340ms"
+              class="absolute -left-4 top-0 hidden h-full w-px bg-rule lg:block"
+            ></span>
+            <a
+              href={editorHref}
+              data-reveal="fade"
+              style="--reveal-delay: 420ms"
+              class="block aspect-[16/9] w-full overflow-hidden bg-paper-deep"
+            >
+              <img
+                src={withBase(editorsPick.data.cover)}
+                alt={editorsPick.data.coverAlt}
+                width="1600"
+                height="900"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="latest-articles-heading" class="shell pb-16 md:pb-24">
+    <div data-reveal="rule" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+    <div class="pt-8 md:pt-10">
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <h2
+          id="latest-articles-heading"
+          data-reveal
+          style="--reveal-delay: 160ms"
+          class="font-display text-[clamp(1.85rem,4.6vw,3rem)] uppercase leading-none tracking-[0.01em]"
+        >
+          LATEST ARTICLES
+        </h2>
+        <div data-reveal="fade" style="--reveal-delay: 240ms">
+          <ArrowLink href="/latest/" class="text-sm">View all</ArrowLink>
+        </div>
+      </div>
+
+      {
+        articles.length > 0 ? (
+          <div class="card-grid card-grid--4 mt-8 md:mt-12">
+            {articles.map((article) => (
+              <ArticleCard article={article} headingLevel="h3" />
+            ))}
+          </div>
+        ) : (
+          <p data-reveal class="mt-8 leading-[1.9] text-ink-soft">文章即将刊出。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="home-topics-heading" class="bg-paper-deep">
+    <div data-reveal="rule" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+    <div class="shell py-14 md:py-20">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
+        <h2
+          id="home-topics-heading"
+          data-reveal
+          style="--reveal-delay: 160ms"
+          class="font-display text-[clamp(2.5rem,7vw,4.5rem)] uppercase leading-none tracking-[0.01em]"
+        >
+          TOPICS
+        </h2>
+        <p
+          data-reveal
+          style="--reveal-delay: 280ms"
+          class="max-w-xl font-serif text-[0.95rem] leading-[1.9] text-ink-soft md:text-[1rem]"
+        >
+          四个栏目、十六个子题：从理论与观念，到社会现场、文学艺术与历史国际。每个栏目下按发布日期汇集本站文章。
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
+        {
+          TOPIC_GROUPS.map((group, index) => (
+            <div style={'--col-delay: ' + index * 60 + 'ms'}>
+              <div
+                data-reveal="rule"
+                style="--reveal-delay: calc(var(--col-delay, 0ms) + 200ms)"
+                class="h-px w-full bg-rule-strong"
+                aria-hidden="true"
+              ></div>
+              <div class="pt-4">
+                <div
+                  class="flex items-baseline justify-between gap-3"
+                  data-reveal
+                  style="--reveal-delay: calc(var(--col-delay, 0ms) + 260ms)"
+                >
+                  <h3 class="font-sans text-[0.8125rem] font-semibold uppercase leading-relaxed tracking-[0.14em] text-ink">
+                    <a
+                      href={withBase('/topics/#' + group.slug)}
+                      class="hover:text-accent hover:underline decoration-1 underline-offset-4"
+                    >
+                      {group.name}
+                    </a>
+                  </h3>
+                  <span class="font-display text-sm leading-none text-ink-muted" aria-hidden="true">
+                    {'0' + (index + 1)}
+                  </span>
+                </div>
+                <p
+                  data-reveal="fade"
+                  style="--reveal-delay: calc(var(--col-delay, 0ms) + 400ms)"
+                  class="mt-2 text-[0.8125rem] leading-[1.8] text-ink-muted"
+                >
+                  {group.description}
+                </p>
+              </div>
+
+              <div class="relative mt-5">
+                <span
+                  aria-hidden="true"
+                  data-reveal="vrule"
+                  style="--reveal-delay: calc(var(--col-delay, 0ms) + 340ms)"
+                  class="absolute left-0 top-0 h-full w-px bg-rule"
+                ></span>
+                <ul class="space-y-3 pl-4">
+                  {topicsByGroup(group.slug).map((topic, itemIndex) => (
+                    <li
+                      data-reveal="fade"
+                      style={'--reveal-delay: calc(var(--col-delay, 0ms) + ' + (460 + itemIndex * 60) + 'ms)'}
+                    >
+                      <a href={withBase('/topics/' + topic.slug + '/')} class="group flex items-baseline justify-between gap-3">
+                        <span class="font-serif text-[1rem] leading-snug text-ink group-hover:text-accent group-hover:underline decoration-1 underline-offset-4">
+                          {topic.name}
+                        </span>
+                        <span class="shrink-0 font-sans text-[0.6875rem] leading-none tracking-[0.08em] text-ink-muted tabular-nums">
+                          {topicCounts[topic.slug]} 篇
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div data-reveal="fade" style="--reveal-delay: 560ms" class="mt-10 md:mt-12">
+        <ArrowLink href="/topics/">All Topics</ArrowLink>
+      </div>
+    </div>
+    <div data-reveal="rule" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+  </section>
+
+  <section aria-labelledby="about-note-heading" class="shell pb-16 pt-14 md:pb-24 md:pt-20">
+    <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+    <div class="grid grid-cols-1 gap-y-6 pt-8 md:pt-10 lg:grid-cols-12 lg:gap-x-8">
+      <div class="lg:col-span-4">
+        <p class="kicker" data-reveal="fade" style="--reveal-delay: 80ms">A Note from the Editors</p>
+      </div>
+      <div class="relative lg:col-span-8">
+        <span
+          aria-hidden="true"
+          data-reveal="vrule"
+          style="--reveal-delay: 260ms"
+          class="absolute -left-4 top-0 hidden h-full w-px bg-rule lg:block"
+        ></span>
+        <h2
+          id="about-note-heading"
+          data-reveal
+          style="--reveal-delay: 160ms"
+          class="font-serif text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.35] tracking-[0.01em] text-ink"
+        >
+          {EDITORS_NOTE.title}
+        </h2>
+        <p
+          data-reveal
+          style="--reveal-delay: 320ms"
+          class="mt-6 max-w-2xl text-[1rem] leading-[1.95] text-ink-soft md:text-[1.05rem]"
+        >
+          {EDITORS_NOTE.body}
+        </p>
+        <div data-reveal="fade" style="--reveal-delay: 400ms" class="mt-8">
+          <ArrowLink href="/about/">About us</ArrowLink>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getPublishedArticles } from '../lib/articles';
+
+const articles = await getPublishedArticles();
+---
+
+<BaseLayout
+  title="Latest"
+  description="EASTQUANZHOUFORUM 全部文章：理论、社会、文学艺术与历史国际，按发布日期倒序排列。"
+>
+  <div class="shell pb-16 pt-6 md:pb-24 md:pt-8">
+    <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+
+    <header class="pt-6 md:pt-8">
+      <h1
+        data-reveal
+        style="--reveal-delay: 340ms"
+        class="font-display text-[clamp(3.5rem,10vw,8rem)] uppercase leading-[0.95] tracking-[0.01em] text-ink"
+      >
+        LATEST
+      </h1>
+      <p
+        data-reveal
+        style="--reveal-delay: 460ms"
+        class="mt-5 max-w-2xl font-serif text-[1.02rem] leading-[1.9] text-ink-soft md:mt-6 md:text-[1.1rem]"
+      >
+        从理论到现场，从书页到银幕——这里收录本站已刊出的全部文章，按发布日期由近及远排列。我们相信，认真写下的文字值得被放在一起阅读。
+      </p>
+    </header>
+
+    <div data-reveal="rule" style="--reveal-delay: 560ms" class="mt-8 h-px w-full bg-rule-strong md:mt-10" aria-hidden="true"></div>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+      <p class="kicker" data-reveal="fade" style="--reveal-delay: 620ms">All Articles</p>
+      <p class="kicker" data-reveal="fade" style="--reveal-delay: 700ms">共 {articles.length} 篇 · 按发布日期倒序</p>
+    </div>
+    <div data-reveal="rule" style="--reveal-delay: 760ms" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+
+    {
+      articles.length > 0 ? (
+        <div class="card-grid card-grid--4 mt-10 md:mt-12">
+          {articles.map((article) => (
+            <ArticleCard article={article} headingLevel="h2" />
+          ))}
+        </div>
+      ) : (
+        <p data-reveal class="mt-10 font-serif text-xl leading-relaxed text-ink-soft">文章即将刊出。</p>
+      )
+    }
+  </div>
+</BaseLayout>

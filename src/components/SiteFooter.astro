@@ -1,0 +1,93 @@
+---
+import { SITE, NAV_ITEMS, SAMPLE_STATEMENT } from '../config';
+import { TOPIC_GROUPS, topicsByGroup } from '../data/topics';
+import { withBase } from '../lib/urls';
+---
+
+<footer class="border-t border-rule-strong bg-paper-deep">
+  <div class="shell pb-8 pt-12 md:pb-10 md:pt-16">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <a
+          href={withBase('/')}
+          class="wordmark inline-block text-[1.35rem] tracking-[0.01em]"
+          aria-label={SITE.name + ' — 首页'}
+        >
+          EAST<span class="text-accent">QUANZHOU</span>FORUM
+        </a>
+        <p class="mt-4 max-w-sm font-serif text-[0.95rem] leading-[1.9] text-ink-soft">
+          {SITE.description}
+        </p>
+        <p class="kicker mt-5">{SITE.volume}</p>
+      </div>
+
+      <nav aria-label="页脚导航" class="lg:col-span-3">
+        <p class="kicker">Sections</p>
+        <ul class="mt-4 space-y-3">
+          {
+            NAV_ITEMS.map((item) => (
+              <li>
+                <a
+                  href={withBase(item.href)}
+                  class="font-serif text-[1.02rem] text-ink hover:text-accent hover:underline decoration-1 underline-offset-4"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a
+              href={withBase('/rss.xml')}
+              class="font-serif text-[1.02rem] text-ink hover:text-accent hover:underline decoration-1 underline-offset-4"
+            >
+              RSS
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label="页脚栏目" class="lg:col-span-4">
+        <p class="kicker">Topics</p>
+        <ul class="mt-4 grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2">
+          {
+            TOPIC_GROUPS.map((group) => (
+              <li>
+                <a href={withBase('/topics/#' + group.slug)} class="group block">
+                  <span class="block font-sans text-[0.75rem] font-semibold uppercase leading-relaxed tracking-[0.12em] text-ink group-hover:text-accent group-hover:underline decoration-1 underline-offset-4">
+                    {group.name}
+                  </span>
+                  <span class="mt-0.5 block text-xs leading-relaxed text-ink-muted">
+                    {group.nameZh} · {topicsByGroup(group.slug).length} 个栏目
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-12 border-y border-rule-strong py-6 md:mt-16">
+      <p class="kicker">Sample Draft · 示例稿声明</p>
+      <p class="mt-2 max-w-4xl font-serif text-[1rem] font-bold leading-[1.9] text-ink md:text-[1.08rem]">
+        {SAMPLE_STATEMENT}
+      </p>
+    </div>
+
+    <div class="mt-6 flex flex-col gap-2.5 text-xs leading-relaxed text-ink-muted md:flex-row md:items-center md:justify-between">
+      <p>© {SITE.establishedYear} {SITE.name} · 独立青年思想评论与创作 · 泉州</p>
+      <p>
+        {
+          SITE.email ? (
+            <a href={'mailto:' + SITE.email} class="underline decoration-1 underline-offset-4 hover:text-accent">
+              {SITE.email}
+            </a>
+          ) : (
+            <span>联系方式待公布</span>
+          )
+        }
+      </p>
+    </div>
+  </div>
+</footer>

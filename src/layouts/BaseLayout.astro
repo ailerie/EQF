@@ -1,0 +1,170 @@
+---
+import '../styles/global.css';
+import antonWoff2 from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE, type NavKey } from '../config';
+import type { TopicSlug } from '../data/topics';
+import { getPublishedArticles, countArticlesByTopic } from '../lib/articles';
+import { withBase, stripBase } from '../lib/urls';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Cover path or absolute URL used for og:image / twitter:image. */
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  author?: string;
+  section?: string;
+  currentNav?: NavKey | null;
+  currentTopic?: TopicSlug | null;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | null;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image,
+  type = 'website',
+  publishedTime,
+  author,
+  section,
+  currentNav,
+  currentTopic = null,
+  noindex = false,
+  jsonLd = null,
+} = Astro.props;
+
+const articles = await getPublishedArticles();
+const topicCounts = countArticlesByTopic(articles);
+
+const site = Astro.site ?? new URL(SITE.url);
+const pathnameRaw = Astro.url.pathname;
+const pathname = pathnameRaw.endsWith('/') ? pathnameRaw : pathnameRaw + '/';
+/* withBase() is idempotent: Astro may hand us the pathname with or without the
+   deployment base (/EQF/); either way canonical ends up absolute and prefixed. */
+const canonical = new URL(withBase(pathname), site).href;
+const rssUrl = new URL(withBase('/rss.xml'), site).href;
+
+function navFromPath(path: string): NavKey | null {
+  if (path === '/latest/') return 'latest';
+  if (path === '/about/') return 'about';
+  if (path === '/topics/' || path.startsWith('/topics/') || path.startsWith('/articles/')) {
+    return 'topics';
+  }
+  return null;
+}
+const activeNav = currentNav ?? navFromPath(stripBase(pathname));
+
+/* Fallback social image: the featured cover (or newest cover), never remote. */
+const fallbackImage =
+  articles.find((article) => article.data.featured)?.data.cover ??
+  articles[0]?.data.cover ??
+  '/favicon.svg';
+const ogImage = image ?? fallbackImage;
+const ogImageUrl = new URL(withBase(ogImage), site).href;
+const hasCoverOgImage = !ogImage.endsWith('.svg');
+
+const fullTitle = title === SITE.name ? SITE.name : title + ' | ' + SITE.name;
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\u003c') : null;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Adds the `js` class before first paint so reveal hidden-states only
+         exist when JavaScript can actually reveal the content again. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#FAF9F6" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preload" href={withBase(antonWoff2)} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name + ' RSS'} href={rssUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    {type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {type === 'article' && author && <meta property="article:author" content={author} />}
+    {type === 'article' && section && <meta property="article:section" content={section} />}
+
+    <meta name="twitter:card" content={hasCoverOgImage && type === 'article' ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <SiteHeader currentNav={activeNav} currentTopic={currentTopic} topicCounts={topicCounts} />
+    <main id="main" tabindex="-1" class="flex-1">
+      <slot />
+    </main>
+    <SiteFooter />
+
+    <!-- Scroll reveal: one IntersectionObserver, one-shot per element. The
+         elements it reveals are the ones the stylesheet hides under html.js:
+         [data-reveal], the cards of a .card-grid and the blocks of an article
+         body. The observer is created ~950 ms after load, after the header
+         opening (rules, wordmark, nav) has settled, so the page opens with
+         the header alone and the body follows (see global.css). Without
+         IntersectionObserver, or if anything throws, everything is shown at
+         once. Reduced motion and no-JS are handled purely in CSS. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        if (!root.classList.contains('js')) return;
+        var START_DELAY_MS = 950;
+        var selector = '[data-reveal], .card-grid > *, .prose-eqf > *';
+        function all() {
+          return Array.prototype.slice.call(document.querySelectorAll(selector));
+        }
+        function revealAll() {
+          all().forEach(function (el) {
+            el.classList.add('is-visible');
+          });
+        }
+        function start() {
+          if (!('IntersectionObserver' in window)) {
+            revealAll();
+            return;
+          }
+          try {
+            var observer = new IntersectionObserver(
+              function (entries) {
+                entries.forEach(function (entry) {
+                  if (!entry.isIntersecting) return;
+                  entry.target.classList.add('is-visible');
+                  observer.unobserve(entry.target);
+                });
+              },
+              { rootMargin: '0px 0px -5% 0px', threshold: 0 }
+            );
+            all().forEach(function (el) {
+              observer.observe(el);
+            });
+          } catch (error) {
+            revealAll();
+          }
+        }
+        window.setTimeout(start, START_DELAY_MS);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+---
+
+<BaseLayout
+  title="404 — 页面未找到"
+  description="你访问的页面不存在，或者已经被移走了。"
+  noindex={true}
+>
+  <div class="shell pb-16 pt-6 md:pb-24 md:pt-8">
+    <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+    <div class="flex min-h-[52vh] flex-col justify-center py-14 md:py-20">
+      <p class="kicker" data-reveal="fade" style="--reveal-delay: 100ms">Page Not Found</p>
+      <h1
+        data-reveal
+        style="--reveal-delay: 340ms"
+        class="mt-3 font-display text-[clamp(5rem,18vw,12rem)] uppercase leading-[0.9] tracking-[0.01em] text-ink"
+      >
+        404
+      </h1>
+      <p
+        data-reveal
+        style="--reveal-delay: 480ms"
+        class="mt-6 max-w-xl font-serif text-[1.15rem] leading-[1.9] text-ink-soft md:text-[1.3rem]"
+      >
+        这一页不存在，或者已经被移走了。也许你可以回到首页，或者从下面的入口继续阅读。
+      </p>
+      <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+        <li data-reveal="fade" style="--reveal-delay: 540ms"><ArrowLink href="/">Home</ArrowLink></li>
+        <li data-reveal="fade" style="--reveal-delay: 610ms"><ArrowLink href="/latest/">Latest</ArrowLink></li>
+        <li data-reveal="fade" style="--reveal-delay: 680ms"><ArrowLink href="/topics/">Topics</ArrowLink></li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import type { Topic } from '../data/topics';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  topics: Topic[];
+  /** Extra classes for the list (e.g. positioning helpers in a card). */
+  class?: string;
+}
+
+const { topics, class: className = '' } = Astro.props;
+---
+
+{
+  topics.length > 0 && (
+    <ul class:list={['topic-tags', className]}>
+      {topics.map((topic) => (
+        <li class="topic-tag">
+          <a
+            href={withBase('/topics/' + topic.slug + '/')}
+            class="topic-tag__link"
+            style={'--tag-color: ' + topic.color}
+          >
+            <span class="topic-tag__dot" aria-hidden="true" />
+            <span class="topic-tag__label">
+              <span>{topic.name}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

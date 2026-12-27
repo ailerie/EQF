@@ -1,0 +1,68 @@
+---
+import { TOPIC_GROUPS, topicsByGroup, type TopicSlug } from '../data/topics';
+import type { TopicCounts } from '../lib/articles';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  currentTopic?: TopicSlug | null;
+  topicCounts: TopicCounts;
+}
+
+const { currentTopic = null, topicCounts } = Astro.props;
+let totalTopics = 0;
+for (const group of TOPIC_GROUPS) {
+  totalTopics += topicsByGroup(group.slug).length;
+}
+---
+
+<div class="topics-panel">
+  <div class="shell pb-8 pt-7 md:pb-10 md:pt-9">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        TOPIC_GROUPS.map((group, index) => (
+          <div>
+            <div class="flex items-baseline justify-between gap-3 border-b border-rule-strong pb-2">
+              <p class="font-display text-[1.05rem] uppercase leading-none tracking-[0.03em] text-ink">
+                {group.name}
+              </p>
+              <span class="font-display text-[0.8125rem] leading-none text-ink-muted" aria-hidden="true">
+                {'0' + (index + 1)}
+              </span>
+            </div>
+            <p class="mt-2 font-serif text-[0.8125rem] leading-relaxed text-ink-muted">
+              {group.description}
+            </p>
+            <ul class="mt-4 space-y-2.5 border-l border-rule pl-4">
+              {topicsByGroup(group.slug).map((topic) => (
+                <li>
+                  <a
+                    href={withBase('/topics/' + topic.slug + '/')}
+                    aria-current={currentTopic === topic.slug ? 'page' : undefined}
+                    class="group flex items-baseline justify-between gap-3"
+                  >
+                    <span class="font-serif text-[0.97rem] leading-snug text-ink group-hover:text-accent group-hover:underline decoration-1 underline-offset-4 aria-[current=page]:text-accent aria-[current=page]:underline">
+                      {topic.name}
+                    </span>
+                    <span class="shrink-0 font-sans text-[0.6875rem] leading-none tracking-[0.08em] text-ink-muted tabular-nums">
+                      {topicCounts[topic.slug]} 篇
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
+      <a
+        href={withBase('/topics/')}
+        class="inline-flex items-center gap-2 font-sans text-xs font-semibold uppercase leading-none tracking-[0.16em] text-ink hover:text-accent hover:underline underline-offset-4"
+      >
+        All Topics <span aria-hidden="true">→</span>
+      </a>
+      <p class="kicker">{totalTopics} topics · {TOPIC_GROUPS.length} groups</p>
+    </div>
+  </div>
+</div>

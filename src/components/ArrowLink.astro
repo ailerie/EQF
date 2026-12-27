@@ -1,0 +1,18 @@
+---
+import { withBase } from '../lib/urls';
+
+interface Props {
+  href: string;
+  arrow?: 'right' | 'left' | 'none';
+  class?: string;
+}
+
+const { href, arrow = 'right', class: className = '' } = Astro.props;
+const resolvedHref = withBase(href);
+---
+
+<a href={resolvedHref} class:list={['arrow-link', className]}>
+  {arrow === 'left' && <span aria-hidden="true">←</span>}
+  <slot />
+  {arrow === 'right' && <span aria-hidden="true">→</span>}
+</a>

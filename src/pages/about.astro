@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import { SITE, EDITORS_NOTE, SAMPLE_STATEMENT } from '../config';
+import { TOPIC_GROUPS, topicsByGroup } from '../data/topics';
+import { withBase } from '../lib/urls';
+---
+
+<BaseLayout
+  title="About"
+  description="关于 EASTQUANZHOUFORUM：我们是谁、关心什么、编辑原则、发表内容、投稿与联系，以及示例稿声明。"
+>
+  <div class="shell pb-16 pt-6 md:pb-24 md:pt-8">
+    <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+
+    <header class="pt-6 md:pt-8">
+      <h1
+        data-reveal
+        style="--reveal-delay: 340ms"
+        class="font-display text-[clamp(3.5rem,10vw,8rem)] uppercase leading-[0.95] tracking-[0.01em] text-ink"
+      >
+        ABOUT
+      </h1>
+      <p
+        data-reveal
+        style="--reveal-delay: 480ms"
+        class="mt-6 max-w-3xl font-serif text-[clamp(1.5rem,3vw,2.25rem)] font-bold leading-[1.45] tracking-[0.01em] text-ink md:mt-8"
+      >
+        {EDITORS_NOTE.title}
+      </p>
+      <p
+        data-reveal
+        style="--reveal-delay: 580ms"
+        class="mt-5 max-w-2xl text-[1rem] leading-[1.95] text-ink-soft md:text-[1.05rem]"
+      >
+        {EDITORS_NOTE.body}
+      </p>
+    </header>
+
+    <div data-reveal="rule" style="--reveal-delay: 660ms" class="mt-8 h-px w-full bg-rule-strong md:mt-10" aria-hidden="true"></div>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+      <p class="kicker" data-reveal="fade" style="--reveal-delay: 720ms">About {SITE.name}</p>
+      <p class="kicker" data-reveal="fade" style="--reveal-delay: 780ms">{SITE.volume}</p>
+    </div>
+    <div data-reveal="rule" style="--reveal-delay: 820ms" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+
+    <div class="mt-2">
+      <section id="who-we-are" class="scroll-mt-24 pb-10 md:pb-12">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+        <div class="grid gap-y-4 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-12">
+          <div class="md:col-span-4">
+            <p class="font-display text-[0.9rem] leading-none tracking-[0.1em] text-ink-muted" aria-hidden="true" data-reveal="fade" style="--reveal-delay: 100ms">01</p>
+            <h2 data-reveal style="--reveal-delay: 180ms" class="mt-3 font-serif text-[1.6rem] font-bold leading-tight text-ink md:text-[1.9rem]">我们是谁</h2>
+          </div>
+          <div class="relative space-y-5 text-[1rem] leading-[1.95] text-ink-soft md:col-span-8 md:text-[1.05rem]">
+            <span aria-hidden="true" data-reveal="vrule" style="--reveal-delay: 280ms" class="absolute -left-4 top-0 hidden h-full w-px bg-rule md:block"></span>
+            <p data-reveal style="--reveal-delay: 340ms">
+              {SITE.name} 是一份由高中生主导的独立青年思想评论与创作平台，来自泉州，面向所有愿意认真思考的同龄人。
+            </p>
+            <p data-reveal style="--reveal-delay: 420ms">
+              我们不代表任何学校、机构或商业组织。这里的每一篇文章都只署作者之名，文责自负；编辑的工作是提问、查证，并把文字整理到可以被认真阅读的程度。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="what-we-care-about" class="scroll-mt-24 pb-10 md:pb-12">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+        <div class="grid gap-y-4 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-12">
+          <div class="md:col-span-4">
+            <p class="font-display text-[0.9rem] leading-none tracking-[0.1em] text-ink-muted" aria-hidden="true" data-reveal="fade" style="--reveal-delay: 100ms">02</p>
+            <h2 data-reveal style="--reveal-delay: 180ms" class="mt-3 font-serif text-[1.6rem] font-bold leading-tight text-ink md:text-[1.9rem]">我们关心什么</h2>
+          </div>
+          <div class="relative space-y-5 text-[1rem] leading-[1.95] text-ink-soft md:col-span-8 md:text-[1.05rem]">
+            <span aria-hidden="true" data-reveal="vrule" style="--reveal-delay: 280ms" class="absolute -left-4 top-0 hidden h-full w-px bg-rule md:block"></span>
+            <p data-reveal style="--reveal-delay: 340ms">
+              我们关心青年的处境，也关心把青年处境放回更大的结构中去理解。因此，我们同时刊发理论、社会调查、文学艺术与历史国际四个方向的文章：既讨论葛兰西的“霸权”与算法时代的公共理性，也走进县中的晚自习、城市高中生的通道焦虑，以及一部电影、一本书如何组织我们对阶级与时代的感知。
+            </p>
+            <p data-reveal style="--reveal-delay: 420ms">
+              我们欢迎左翼理论、政治哲学、文学批评等一切批判性的思想资源，但拒绝把任何主义当作口号或教条。概念要经得起辨析，判断要拿得出理由；对经典保持敬意，也保持提问的能力。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="editorial-principles" class="scroll-mt-24 pb-10 md:pb-12">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+        <div class="grid gap-y-4 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-12">
+          <div class="md:col-span-4">
+            <p class="font-display text-[0.9rem] leading-none tracking-[0.1em] text-ink-muted" aria-hidden="true" data-reveal="fade" style="--reveal-delay: 100ms">03</p>
+            <h2 data-reveal style="--reveal-delay: 180ms" class="mt-3 font-serif text-[1.6rem] font-bold leading-tight text-ink md:text-[1.9rem]">编辑原则</h2>
+          </div>
+          <div class="relative md:col-span-8">
+            <span aria-hidden="true" data-reveal="vrule" style="--reveal-delay: 280ms" class="absolute -left-4 top-0 hidden h-full w-px bg-rule md:block"></span>
+            <div data-reveal="rule" style="--reveal-delay: 360ms" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+            <ul>
+              <li class="border-b border-rule py-5" data-reveal="fade" style="--reveal-delay: 420ms">
+                <h3 class="font-serif text-[1.12rem] font-bold leading-snug text-ink">论证优先</h3>
+                <p class="mt-2 text-[0.98rem] leading-[1.95] text-ink-soft">观点可以有锋芒，但必须给出理由与材料，不以情绪代替论证。</p>
+              </li>
+              <li class="border-b border-rule py-5" data-reveal="fade" style="--reveal-delay: 480ms">
+                <h3 class="font-serif text-[1.12rem] font-bold leading-snug text-ink">事实核查</h3>
+                <p class="mt-2 text-[0.98rem] leading-[1.95] text-ink-soft">严格区分事实、引语、推测与示例；不编造数据、采访与文献，引用原文力求准确。</p>
+              </li>
+              <li class="border-b border-rule py-5" data-reveal="fade" style="--reveal-delay: 540ms">
+                <h3 class="font-serif text-[1.12rem] font-bold leading-snug text-ink">署名负责</h3>
+                <p class="mt-2 text-[0.98rem] leading-[1.95] text-ink-soft">每一篇文字都有具体作者。我们批评观点，不攻击个人；允许分歧，欢迎不同立场之间诚实、克制的讨论。</p>
+              </li>
+              <li class="border-b border-rule py-5" data-reveal="fade" style="--reveal-delay: 600ms">
+                <h3 class="font-serif text-[1.12rem] font-bold leading-snug text-ink">拒绝煽动</h3>
+                <p class="mt-2 text-[0.98rem] leading-[1.95] text-ink-soft">不发表人身攻击、歧视、仇恨或煽动暴力的内容；不为了流量制造对立。</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="what-we-publish" class="scroll-mt-24 pb-10 md:pb-12">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+        <div class="grid gap-y-4 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-12">
+          <div class="md:col-span-4">
+            <p class="font-display text-[0.9rem] leading-none tracking-[0.1em] text-ink-muted" aria-hidden="true" data-reveal="fade" style="--reveal-delay: 100ms">04</p>
+            <h2 data-reveal style="--reveal-delay: 180ms" class="mt-3 font-serif text-[1.6rem] font-bold leading-tight text-ink md:text-[1.9rem]">我们发表什么</h2>
+          </div>
+          <div class="relative md:col-span-8">
+            <span aria-hidden="true" data-reveal="vrule" style="--reveal-delay: 280ms" class="absolute -left-4 top-0 hidden h-full w-px bg-rule md:block"></span>
+            <p data-reveal style="--reveal-delay: 340ms" class="text-[1rem] leading-[1.95] text-ink-soft md:text-[1.05rem]">
+              本站分为四个栏目、十六个子题。体裁包括评论、随笔、书评、影评、文本细读与观察报告；每个子题下按发布日期倒序汇集相关文章。
+            </p>
+            <div data-reveal="rule" style="--reveal-delay: 400ms" class="mt-6 h-px w-full bg-rule-strong" aria-hidden="true"></div>
+            <ul>
+              {
+                TOPIC_GROUPS.map((group, index) => (
+                  <li class="border-b border-rule" data-reveal="fade" style={'--reveal-delay: ' + (440 + index * 70) + 'ms'}>
+                    <a href={withBase('/topics/#' + group.slug)} class="group grid grid-cols-1 gap-x-6 gap-y-1 py-5 md:grid-cols-[minmax(0,15rem)_1fr] md:items-baseline">
+                      <span class="font-serif text-[1.15rem] font-bold leading-snug text-ink group-hover:text-accent group-hover:underline decoration-1 underline-offset-4">
+                        {group.name}
+                        <span class="mt-1 block font-sans text-xs font-normal tracking-[0.04em] text-ink-muted">
+                          {group.nameZh} · {topicsByGroup(group.slug).length} 个子题
+                        </span>
+                      </span>
+                      <span class="text-sm leading-[1.9] text-ink-soft">{group.description}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+              <div data-reveal="fade" style="--reveal-delay: 720ms"><ArrowLink href="/topics/" class="text-sm">Browse Topics</ArrowLink></div>
+              <div data-reveal="fade" style="--reveal-delay: 780ms"><ArrowLink href="/latest/" class="text-sm">Read Latest</ArrowLink></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="submissions-contact" class="scroll-mt-24 pb-10 md:pb-12">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+        <div class="grid gap-y-4 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-12">
+          <div class="md:col-span-4">
+            <p class="font-display text-[0.9rem] leading-none tracking-[0.1em] text-ink-muted" aria-hidden="true" data-reveal="fade" style="--reveal-delay: 100ms">05</p>
+            <h2 data-reveal style="--reveal-delay: 180ms" class="mt-3 font-serif text-[1.6rem] font-bold leading-tight text-ink md:text-[1.9rem]">投稿与联系</h2>
+          </div>
+          <div class="relative space-y-5 text-[1rem] leading-[1.95] text-ink-soft md:col-span-8 md:text-[1.05rem]">
+            <span aria-hidden="true" data-reveal="vrule" style="--reveal-delay: 280ms" class="absolute -left-4 top-0 hidden h-full w-px bg-rule md:block"></span>
+            <p data-reveal style="--reveal-delay: 340ms">
+              我们欢迎中学生及同龄青年投稿：评论、随笔、书评、影评、文本细读与观察报告均可。任何认真写下的文字都值得被读完，但我们只发表经过编辑讨论与事实核查的稿件。
+            </p>
+            {
+              SITE.email ? (
+                <p data-reveal style="--reveal-delay: 420ms">
+                  投稿与联系邮箱：<a href={'mailto:' + SITE.email} class="text-accent underline decoration-1 underline-offset-4 hover:text-accent-deep">{SITE.email}</a>
+                </p>
+              ) : (
+                <p data-reveal style="--reveal-delay: 420ms" class="border-l border-rule-strong pl-4 font-serif text-[1.05rem] font-bold leading-[1.9] text-ink">
+                  投稿与联系：联系方式待公布。在联系方式公布之前，请勿通过其他渠道发送稿件。
+                </p>
+              )
+            }
+          </div>
+        </div>
+      </section>
+
+      <section id="sample-draft" class="scroll-mt-24 pb-10 md:pb-12">
+        <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+        <div class="grid gap-y-4 pt-10 md:grid-cols-12 md:gap-x-8 md:pt-12">
+          <div class="md:col-span-4">
+            <p class="font-display text-[0.9rem] leading-none tracking-[0.1em] text-ink-muted" aria-hidden="true" data-reveal="fade" style="--reveal-delay: 100ms">06</p>
+            <h2 data-reveal style="--reveal-delay: 180ms" class="mt-3 font-serif text-[1.6rem] font-bold leading-tight text-ink md:text-[1.9rem]">示例稿声明</h2>
+          </div>
+          <div class="relative space-y-5 text-[1rem] leading-[1.95] text-ink-soft md:col-span-8 md:text-[1.05rem]">
+            <span aria-hidden="true" data-reveal="vrule" style="--reveal-delay: 280ms" class="absolute -left-4 top-0 hidden h-full w-px bg-rule md:block"></span>
+            <p data-reveal style="--reveal-delay: 340ms" class="font-serif text-[1.1rem] font-bold leading-[1.9] text-ink">{SAMPLE_STATEMENT}</p>
+            <p data-reveal style="--reveal-delay: 420ms">
+              文中人物、场景与观点为综合观察或虚构示例，不构成真实采访、统计资料或任何机构立场。配图的来源与许可详见项目根目录的 CREDITS.md；站内图片仅作版式展示之用。
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

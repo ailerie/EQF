@@ -1,0 +1,63 @@
+---
+import {
+  formatDate,
+  toISODate,
+  getArticleTopics,
+  type Article,
+} from '../lib/articles';
+import TopicTags from './TopicTags.astro';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  article: Article;
+  headingLevel?: 'h2' | 'h3';
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  article,
+  headingLevel = 'h3',
+  eager = false,
+  class: className = '',
+} = Astro.props;
+const { data } = article;
+const Heading = headingLevel;
+const topics = getArticleTopics(article);
+const href = withBase('/articles/' + article.id + '/');
+const iso = toISODate(data.publishedAt);
+---
+
+<article class:list={['group relative flex flex-col', className]}>
+  <div class="aspect-[4/3] w-full overflow-hidden bg-paper-deep">
+    <img
+      src={withBase(data.cover)}
+      alt={data.coverAlt}
+      width="1200"
+      height="900"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+      class="h-full w-full object-cover"
+    />
+  </div>
+
+  <div class="flex flex-1 flex-col pt-4">
+    <p class="font-sans text-xs leading-relaxed tracking-[0.04em] text-ink-muted tabular-nums">
+      <time datetime={iso}>{formatDate(data.publishedAt)}</time>
+    </p>
+
+    <Heading class="mt-2.5 font-serif text-[1.32rem] font-bold leading-[1.42] tracking-[0.01em] text-ink">
+      <a
+        href={href}
+        class="after:absolute after:inset-0 group-hover:text-accent group-hover:underline decoration-1 underline-offset-[5px]"
+      >
+        {data.title}
+      </a>
+    </Heading>
+
+    <p class="mt-3.5 font-serif text-[0.95rem] font-medium leading-snug text-ink-soft">{data.author}</p>
+
+    <TopicTags topics={topics} class="relative z-10 mt-auto pt-6" />
+  </div>
+</article>

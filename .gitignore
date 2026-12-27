@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local reference screenshots and internal working docs are not published
+屏幕截图/
+docs/

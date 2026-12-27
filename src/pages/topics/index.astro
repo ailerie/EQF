@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArrowLink from '../../components/ArrowLink.astro';
+import { TOPIC_GROUPS, topicsByGroup } from '../../data/topics';
+import { getPublishedArticles, countArticlesByTopic } from '../../lib/articles';
+import { withBase } from '../../lib/urls';
+
+const articles = await getPublishedArticles();
+const counts = countArticlesByTopic(articles);
+let totalTopics = 0;
+for (const group of TOPIC_GROUPS) {
+  totalTopics += topicsByGroup(group.slug).length;
+}
+---
+
+<BaseLayout
+  title="Topics"
+  description="EASTQUANZHOUFORUM 的四个栏目与十六个子题：理论、社会、文学艺术与历史国际。"
+>
+  <div class="shell pb-16 pt-6 md:pb-24 md:pt-8">
+    <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+
+    <header class="pt-6 md:pt-8">
+      <h1
+        data-reveal
+        style="--reveal-delay: 340ms"
+        class="font-display text-[clamp(3.5rem,10vw,8rem)] uppercase leading-[0.95] tracking-[0.01em] text-ink"
+      >
+        TOPICS
+      </h1>
+      <p
+        data-reveal
+        style="--reveal-delay: 460ms"
+        class="mt-5 max-w-2xl font-serif text-[1.02rem] leading-[1.9] text-ink-soft md:mt-6 md:text-[1.1rem]"
+      >
+        我们把网站分为四个栏目、十六个子题。每一个子题都不是封闭的标签，而是一组持续追问的方向：从经典文本到县城中学，从银幕上的阶级到更大的世界。
+      </p>
+    </header>
+
+    <div data-reveal="rule" style="--reveal-delay: 520ms" class="mt-8 h-px w-full bg-rule-strong md:mt-10" aria-hidden="true"></div>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+      <p class="kicker" data-reveal="fade" style="--reveal-delay: 580ms">Four Groups · Sixteen Topics</p>
+      <p class="kicker" data-reveal="fade" style="--reveal-delay: 660ms">共 {articles.length} 篇 · {TOPIC_GROUPS.length} 组 · {totalTopics} 栏目</p>
+    </div>
+    <div data-reveal="rule" style="--reveal-delay: 720ms" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+
+    <div>
+      {
+        TOPIC_GROUPS.map((group, index) => {
+          const topics = topicsByGroup(group.slug);
+          return (
+            <section
+              id={group.slug}
+              aria-labelledby={'group-' + group.slug}
+              class="scroll-mt-24 pb-10 pt-10 md:pb-14 md:pt-14"
+            >
+              <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+              <div class="grid grid-cols-1 gap-y-6 pt-10 md:pt-14 lg:grid-cols-12 lg:gap-x-8">
+                <div class="lg:col-span-4">
+                  <p
+                    class="font-display text-[0.95rem] leading-none tracking-[0.08em] text-ink-muted"
+                    aria-hidden="true"
+                    data-reveal="fade"
+                    style="--reveal-delay: 100ms"
+                  >
+                    {'0' + (index + 1)}
+                  </p>
+                  <h2
+                    id={'group-' + group.slug}
+                    data-reveal
+                    style="--reveal-delay: 180ms"
+                    class="mt-3 font-display text-[clamp(1.7rem,3.4vw,2.5rem)] uppercase leading-[1.05] tracking-[0.01em] text-ink"
+                  >
+                    {group.name}
+                  </h2>
+                  <p
+                    data-reveal
+                    style="--reveal-delay: 260ms"
+                    class="mt-3 font-serif text-[1.05rem] font-bold leading-snug text-ink"
+                  >
+                    {group.nameZh}
+                  </p>
+                  <p
+                    data-reveal
+                    style="--reveal-delay: 340ms"
+                    class="mt-2 max-w-sm text-sm leading-[1.9] text-ink-soft"
+                  >
+                    {group.description}
+                  </p>
+                  <p class="kicker mt-4" data-reveal="fade" style="--reveal-delay: 420ms">
+                    {topics.length} Topics
+                  </p>
+                </div>
+
+                <div class="relative lg:col-span-8">
+                  <span
+                    aria-hidden="true"
+                    data-reveal="vrule"
+                    style="--reveal-delay: 300ms"
+                    class="absolute -left-4 top-0 hidden h-full w-px bg-rule lg:block"
+                  ></span>
+                  <div
+                    data-reveal="rule"
+                    style="--reveal-delay: 360ms"
+                    class="h-px w-full bg-rule-strong"
+                    aria-hidden="true"
+                  ></div>
+                  <ul>
+                    {topics.map((topic, itemIndex) => (
+                      <li
+                        class="border-b border-rule"
+                        data-reveal="fade"
+                        style={'--reveal-delay: ' + (420 + itemIndex * 70) + 'ms'}
+                      >
+                        <a
+                          href={withBase('/topics/' + topic.slug + '/')}
+                          class="group grid grid-cols-1 gap-x-6 gap-y-1 py-5 md:grid-cols-[minmax(0,14rem)_1fr_auto] md:items-baseline"
+                        >
+                          <span class="font-serif text-[1.25rem] font-bold leading-snug text-ink group-hover:text-accent group-hover:underline decoration-1 underline-offset-4 md:text-[1.35rem]">
+                            {topic.name}
+                          </span>
+                          <span class="text-sm leading-[1.85] text-ink-soft">{topic.description}</span>
+                          <span class="shrink-0 whitespace-nowrap font-sans text-[0.6875rem] font-semibold uppercase leading-none tracking-[0.14em] text-ink-muted tabular-nums">
+                            {counts[topic.slug]} 篇文章
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+      <div data-reveal="fade" style="--reveal-delay: 120ms"><ArrowLink href="/latest/">Browse latest articles</ArrowLink></div>
+      <div data-reveal="fade" style="--reveal-delay: 220ms"><ArrowLink href="/">Back to Home</ArrowLink></div>
+    </div>
+  </div>
+</BaseLayout>

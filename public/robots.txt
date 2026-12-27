@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ailerie.github.io/EQF/sitemap-index.xml

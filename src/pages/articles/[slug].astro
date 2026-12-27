@@ -1,0 +1,365 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import TopicTags from '../../components/TopicTags.astro';
+import ArrowLink from '../../components/ArrowLink.astro';
+import { SITE } from '../../config';
+import {
+  getPublishedArticles,
+  getRelatedArticles,
+  getPrimaryTopic,
+  getArticleTopics,
+  formatDate,
+  toISODate,
+  type Article,
+} from '../../lib/articles';
+import { withBase } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  return articles.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: Article;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const all = await getPublishedArticles();
+const related = getRelatedArticles(entry, all, 3);
+
+const primary = getPrimaryTopic(entry);
+const topics = getArticleTopics(entry);
+const iso = toISODate(data.publishedAt);
+const publishedLabel = formatDate(data.publishedAt);
+
+const site = Astro.site ?? new URL(SITE.url);
+const articlePath = withBase('/articles/' + entry.id + '/');
+const articleUrl = new URL(articlePath, site).href;
+const coverUrl = new URL(withBase(data.cover), site).href;
+
+const authorChars = Array.from(data.author);
+const authorInitial = authorChars.length > 0 ? authorChars[0] : '作';
+
+/* Share links — encoded, no scripts. */
+const shareText = data.title + ' — ' + SITE.name;
+const mailtoHref =
+  'mailto:?subject=' +
+  encodeURIComponent(data.title) +
+  '&body=' +
+  encodeURIComponent(shareText + '\n' + articleUrl);
+const xHref =
+  'https://x.com/intent/post?text=' +
+  encodeURIComponent(shareText) +
+  '&url=' +
+  encodeURIComponent(articleUrl);
+const weiboHref =
+  'https://service.weibo.com/share/share.php?url=' +
+  encodeURIComponent(articleUrl) +
+  '&title=' +
+  encodeURIComponent(shareText);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.excerpt,
+  image: [coverUrl],
+  datePublished: iso,
+  dateModified: iso,
+  author: { '@type': 'Person', name: data.author },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: new URL(withBase('/'), site).href,
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+  inLanguage: SITE.language,
+  articleSection: primary.name,
+  keywords: data.tags.join(', '),
+  isAccessibleForFree: true,
+};
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.excerpt}
+  image={data.cover}
+  type="article"
+  publishedTime={iso}
+  author={data.author}
+  section={primary.name}
+  currentTopic={primary.slug}
+  jsonLd={jsonLd}
+>
+  <article>
+    <header class="shell pt-6 md:pt-8">
+      <div data-reveal="rule" class="h-px w-full bg-rule" aria-hidden="true"></div>
+
+      <nav
+        aria-label="面包屑"
+        data-reveal="fade"
+        style="--reveal-delay: 100ms"
+        class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-[0.6875rem] font-semibold uppercase leading-relaxed tracking-[0.16em] text-ink-muted md:mt-8"
+      >
+        <a href={withBase('/topics/')} class="hover:text-accent hover:underline underline-offset-4">Topics</a>
+        <span aria-hidden="true">/</span>
+        <a
+          href={withBase('/topics/' + primary.slug + '/')}
+          class="hover:text-accent hover:underline underline-offset-4"
+        >
+          {primary.name}
+        </a>
+      </nav>
+
+      <div
+        data-reveal="fade"
+        style="--reveal-delay: 200ms"
+        class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 md:mt-8"
+      >
+        {
+          data.sample && (
+            <span class="inline-block border border-accent px-2 py-1.5 font-sans text-[0.625rem] font-semibold uppercase leading-none tracking-[0.16em] text-accent">
+              Sample Draft · 示例稿
+            </span>
+          )
+        }
+        <TopicTags topics={topics} />
+      </div>
+
+      <h1
+        data-reveal
+        style="--reveal-delay: 340ms"
+        class="mt-5 max-w-5xl text-balance font-serif text-[clamp(2.2rem,5vw,4.5rem)] font-bold leading-[1.2] tracking-[0.01em] text-ink md:mt-6"
+      >
+        {data.title}
+      </h1>
+
+      <p
+        data-reveal
+        style="--reveal-delay: 480ms"
+        class="mt-5 max-w-3xl font-serif text-[1.15rem] leading-[1.8] text-ink-soft md:mt-6 md:text-[1.35rem]"
+      >
+        {data.dek}
+      </p>
+
+      <p
+        data-reveal="fade"
+        style="--reveal-delay: 580ms"
+        class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 font-sans text-xs leading-relaxed text-ink-muted md:mt-7 md:text-[0.8125rem]"
+      >
+        <span class="font-serif text-[0.95rem] font-medium text-ink">{data.author}</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          <span class="kicker">Published:</span>
+          <time datetime={iso} class="ml-1">{publishedLabel}</time>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          <span class="kicker">Reading Time:</span>
+          <span class="ml-1">{data.readingTime} 分钟</span>
+        </span>
+      </p>
+    </header>
+
+    <figure class="shell mt-8 md:mt-10">
+      <div
+        data-reveal="fade"
+        style="--reveal-delay: 620ms"
+        class="aspect-[16/9] w-full overflow-hidden bg-paper-deep"
+      >
+        <img
+          src={withBase(data.cover)}
+          alt={data.coverAlt}
+          width="1600"
+          height="900"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="h-full w-full object-cover"
+        />
+      </div>
+      <figcaption
+        data-reveal="fade"
+        style="--reveal-delay: 680ms"
+        class="mt-2.5 flex flex-col gap-1 font-sans text-[0.75rem] leading-relaxed text-ink-muted sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+      >
+        <span>{data.coverAlt}</span>
+        <span class="shrink-0">{data.coverCredit}</span>
+      </figcaption>
+    </figure>
+
+    <section aria-labelledby="in-brief-heading" class="shell mt-10 md:mt-14">
+      <div data-reveal="rule" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+      <div class="grid grid-cols-1 gap-y-8 py-8 md:py-10 lg:grid-cols-12 lg:gap-x-8">
+        <div
+          class="flex items-start gap-4 lg:col-span-4"
+          data-reveal="fade"
+          style="--reveal-delay: 340ms"
+        >
+          <span
+            aria-hidden="true"
+            class="flex h-12 w-12 shrink-0 items-center justify-center border border-rule-strong font-serif text-xl font-bold leading-none text-ink"
+          >
+            {authorInitial}
+          </span>
+          <div>
+            <p class="font-serif text-[1.12rem] font-bold leading-snug text-ink">{data.author}</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{data.authorNote}</p>
+          </div>
+        </div>
+
+        <div class="relative lg:col-span-8">
+          <span
+            aria-hidden="true"
+            data-reveal="vrule"
+            style="--reveal-delay: 300ms"
+            class="absolute -left-4 top-0 hidden h-full w-px bg-rule lg:block"
+          ></span>
+          <h2
+            id="in-brief-heading"
+            data-reveal
+            style="--reveal-delay: 140ms"
+            class="font-display text-[1.5rem] uppercase leading-none tracking-[0.02em] text-ink"
+          >
+            IN BRIEF
+          </h2>
+          <p
+            data-reveal
+            style="--reveal-delay: 400ms"
+            class="mt-4 max-w-[46rem] font-serif text-[1.1rem] font-medium leading-[1.9] text-ink md:text-[1.2rem]"
+          >
+            {data.excerpt}
+          </p>
+        </div>
+      </div>
+      <div data-reveal="rule" style="--reveal-delay: 540ms" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+    </section>
+
+    <section aria-label="分享" class="shell mt-8 md:mt-10">
+      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-5">
+        <h2 data-reveal="fade" style="--reveal-delay: 80ms" class="font-display text-[1.45rem] uppercase leading-none tracking-[0.02em] text-ink">
+          SHARE
+        </h2>
+        <ul
+          data-reveal="fade"
+          style="--reveal-delay: 160ms"
+          class="flex flex-wrap items-center gap-x-7 gap-y-2 font-sans text-xs font-semibold uppercase leading-none tracking-[0.16em]"
+        >
+          <li>
+            <a
+              href={mailtoHref}
+              class="text-ink underline decoration-rule-strong underline-offset-[6px] hover:text-accent hover:decoration-accent"
+            >
+              Email
+            </a>
+          </li>
+          <li>
+            <a
+              href={xHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-ink underline decoration-rule-strong underline-offset-[6px] hover:text-accent hover:decoration-accent"
+            >
+              X
+            </a>
+          </li>
+          <li>
+            <a
+              href={weiboHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-ink underline decoration-rule-strong underline-offset-[6px] hover:text-accent hover:decoration-accent"
+            >
+              微博
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div data-reveal="rule" style="--reveal-delay: 240ms" class="h-px w-full bg-rule" aria-hidden="true"></div>
+    </section>
+
+    <div class="shell mt-10 md:mt-14">
+      <div class="mx-auto w-full max-w-[45rem]">
+        <div class="prose prose-eqf">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <div class="shell mt-12 md:mt-16">
+      <div class="mx-auto w-full max-w-[45rem]">
+        <div data-reveal="rule" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+        <div class="pt-6">
+          <h2 class="kicker" data-reveal="fade" style="--reveal-delay: 80ms">Topics</h2>
+          <div data-reveal="fade" style="--reveal-delay: 140ms" class="mt-3">
+            <TopicTags topics={topics} />
+          </div>
+
+          <p
+            class="mt-5 font-sans text-xs leading-relaxed text-ink-muted"
+            data-reveal="fade"
+            style="--reveal-delay: 200ms"
+          >
+            <span class="kicker">Keywords:</span> {data.tags.join(' · ')}
+          </p>
+
+          <div class="mt-8 border-t border-rule pt-6" data-reveal style="--reveal-delay: 260ms">
+            <p class="font-serif text-[1.08rem] font-bold leading-snug text-ink">
+              {data.author}
+              <span class="ml-2 font-sans text-xs font-normal text-ink-muted">{data.authorNote}</span>
+            </p>
+            <p class="mt-2 text-sm leading-[1.9] text-ink-soft">
+              本文为示例稿，作者为虚构笔名，文中所涉人物、场景与观点仅用于呈现本刊的版式与编辑标准。
+            </p>
+            <p class="mt-2 text-sm leading-[1.9] text-ink-soft">
+              配图：{data.coverCredit}。图片来源与许可详见 CREDITS。
+            </p>
+          </div>
+
+          <div class="mt-8" data-reveal="fade" style="--reveal-delay: 320ms">
+            <ArrowLink href="/latest/" arrow="left" class="text-sm">Back to Latest</ArrowLink>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section aria-labelledby="related-heading" class="shell mt-16 pb-16 md:mt-24 md:pb-24">
+    <div data-reveal="rule" class="h-px w-full bg-rule-strong" aria-hidden="true"></div>
+    <div class="pt-8 md:pt-10">
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <h2
+          id="related-heading"
+          data-reveal
+          style="--reveal-delay: 160ms"
+          class="font-display text-[clamp(1.8rem,4vw,2.75rem)] uppercase leading-none tracking-[0.01em]"
+        >
+          RELATED ARTICLES
+        </h2>
+        <div data-reveal="fade" style="--reveal-delay: 240ms">
+          <ArrowLink href="/latest/" class="text-sm">View all</ArrowLink>
+        </div>
+      </div>
+
+      {
+        related.length > 0 ? (
+          <div class="card-grid card-grid--3 mt-8 md:mt-12">
+            {related.map((item) => (
+              <ArticleCard article={item} headingLevel="h3" />
+            ))}
+          </div>
+        ) : (
+          <p data-reveal class="mt-8 leading-[1.9] text-ink-soft">更多文章即将刊出。</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

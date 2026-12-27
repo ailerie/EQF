@@ -1,0 +1,135 @@
+---
+import { SITE, NAV_ITEMS, type NavKey } from '../config';
+import type { TopicSlug } from '../data/topics';
+import type { TopicCounts } from '../lib/articles';
+import TopicsPanel from './TopicsPanel.astro';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  currentNav?: NavKey | null;
+  currentTopic?: TopicSlug | null;
+  topicCounts: TopicCounts;
+}
+
+const { currentNav = null, currentTopic = null, topicCounts } = Astro.props;
+const topicsCurrent = currentNav === 'topics';
+const otherItems = NAV_ITEMS.filter((item) => item.key !== 'topics');
+
+/* Opening sequence, in milliseconds from first paint. With JavaScript and no
+   reduced motion the three header rules draw left to right (150/300/450 ms,
+   0.72 s each), the wordmark rises at 640 ms for 0.9 s, then the tagline,
+   motto, volume and the three nav items follow on a ~60-80 ms stagger (0.55 s
+   each); the header is settled at ~1.66 s nominal (~1.75 s measured on a cold
+   load). The motion itself lives in
+   global.css as CSS animations: without JavaScript, with reduced motion,
+   and in print every element is simply visible from the start. The body
+   reveal starts after this opening (BaseLayout observer delay: 950 ms). */
+const HOLD_IN_MS = 550;
+const OPEN = {
+  ruleTagline: 150,
+  ruleNavTop: 300,
+  ruleNavBottom: 450,
+  wordmark: 640,
+  tagline: 750,
+  motto: 820,
+  volume: 890,
+  navFirst: 950,
+  navStep: 80,
+};
+const navDelays = [
+  OPEN.navFirst,
+  OPEN.navFirst + OPEN.navStep,
+  OPEN.navFirst + OPEN.navStep * 2,
+];
+const fadeStyle = (delay: number, duration?: number) =>
+  '--open-delay: ' + delay + 'ms' + (duration ? '; --open-duration: ' + duration + 'ms' : '');
+---
+
+<header class="bg-paper">
+  <div class="shell">
+    <p
+      class="py-2.5 text-center font-serif text-[0.8125rem] leading-relaxed tracking-[0.08em] text-ink-soft md:py-3 md:text-sm"
+      data-open="fade"
+      style={fadeStyle(OPEN.tagline)}
+    >
+      {SITE.tagline}
+    </p>
+    <div
+      class="h-px w-full bg-rule"
+      data-open="rule"
+      style={'--open-delay: ' + OPEN.ruleTagline + 'ms'}
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative flex items-center justify-center py-4 md:py-6">
+      <p
+        class="absolute left-0 top-1/2 hidden -translate-y-1/2 font-sans text-[0.6875rem] font-semibold uppercase leading-none tracking-[0.16em] text-ink-muted lg:block"
+        data-open="fade"
+        style={fadeStyle(OPEN.motto)}
+      >
+        {SITE.motto}
+      </p>
+
+      <a
+        href={withBase('/')}
+        class="wordmark text-[clamp(1.7rem,7.4vw,5.75rem)]"
+        aria-label={SITE.name + ' — 首页'}
+        data-open="wordmark"
+        style={'--open-delay: ' + OPEN.wordmark + 'ms'}
+      >
+        EAST<span class="text-accent">QUANZHOU</span>FORUM
+      </a>
+
+      <p
+        class="absolute right-0 top-1/2 hidden -translate-y-1/2 font-sans text-[0.6875rem] font-semibold uppercase leading-none tracking-[0.16em] text-ink-muted lg:block"
+        data-open="fade"
+        style={fadeStyle(OPEN.volume)}
+      >
+        {SITE.volume}
+      </p>
+    </div>
+  </div>
+</header>
+
+<div class="sticky top-0 z-40 border-y border-transparent bg-paper">
+  <div
+    class="pointer-events-none absolute inset-x-0 top-[-1px] h-px bg-rule-strong"
+    data-open="rule"
+    style={'--open-delay: ' + OPEN.ruleNavTop + 'ms'}
+    aria-hidden="true"
+  ></div>
+  <nav aria-label="主导航" class="shell flex h-12 items-center justify-between md:h-14">
+    <details class="topics-details" data-current={topicsCurrent ? 'true' : undefined}>
+      <summary
+        class="nav-link"
+        aria-current={topicsCurrent ? 'page' : undefined}
+        data-open="fade"
+        style={fadeStyle(navDelays[0], HOLD_IN_MS)}
+      >
+        <span>Topics</span>
+        <span class="topics-plus" aria-hidden="true"></span>
+      </summary>
+      <TopicsPanel currentTopic={currentTopic} topicCounts={topicCounts} />
+    </details>
+
+    {
+      otherItems.map((item, index) => (
+        <a
+          href={withBase(item.href)}
+          class="nav-link"
+          aria-current={currentNav === item.key ? 'page' : undefined}
+          data-open="fade"
+          style={fadeStyle(navDelays[index + 1], HOLD_IN_MS)}
+        >
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-[-1px] h-px bg-rule-strong"
+    data-open="rule"
+    style={'--open-delay: ' + OPEN.ruleNavBottom + 'ms'}
+    aria-hidden="true"
+  ></div>
+</div>
