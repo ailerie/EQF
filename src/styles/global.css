@@ -7,7 +7,7 @@
    Design tokens — paper, ink, and one deep green. No dark scheme.
 --------------------------------------------------------------------------- */
 @theme {
-  --color-paper: #FAF9F6;
+  --color-paper: #FFFFFF;
   --color-paper-deep: #F2F0EA;
   --color-ink: #1A1A1A;
   --color-ink-soft: #4F4D47;
@@ -70,7 +70,7 @@
 
   ::selection {
     background-color: #1F4D3F;
-    color: #FAF9F6;
+    color: #FFFFFF;
   }
 
   :focus-visible {
